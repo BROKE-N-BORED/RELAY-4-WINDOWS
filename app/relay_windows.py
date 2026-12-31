@@ -3,20 +3,18 @@
 Pairs this Windows computer to the owner's phone over Wi-Fi, so the
 owner's Muse can later drive the phone through this program.
 
-v0.2 (2026-12-31, Joshua's go): the look from mock v0.2 that he
-approved the rebuild on - Relay's own locked palette (the Android
-app's colors.xml, sampled from the real reference screenshots), a
-calm status dot instead of a headline (design-rules U16), a plain
-explanation under anything that needs one (U20), a menu row (U38),
-glass as the window layer only with a solid-enough working surface
-(Part 3 technique 7) and a faint ember glow along the bottom edge.
+The window uses Relay's own palette: near-black canvas, charcoal
+surfaces, cream text, one ember-orange accent, a faint ember glow
+along the bottom edge. Status is a small colored dot with a short
+line of text, and anything that needs explaining gets a plain line
+of words under it.
 
-Setup is automatic now (Fauve usability requirements, 2026-12-31):
-the program bundles the Android tools, finds the phone on the same
-Wi-Fi by itself, and connects on ONE button. Installing the Relay
-app is either a quiet push over that connection, or a QR code she
-scans. The typed-numbers pairing from v0.1 survives only as the
-hidden fallback behind 'Need help connecting?'.
+Setup is automatic: the program bundles the Android tools, finds
+the phone on the same Wi-Fi by itself, and connects on one button.
+The Relay app installs either as a quiet push over that connection
+or through a QR code the phone scans. Typed-numbers pairing stays
+as a fallback behind a help link. A short plain-words log at the
+bottom shows what happened.
 """
 import os
 import queue
@@ -86,7 +84,7 @@ class RelayWindow:
         self._label("Connect this computer to your phone.", 34, 92,
                     size=10, fg=MUTED)
 
-        # status: small dot + small bold text (U16, calm - never a headline)
+        # status: small dot + small bold text
         self.dot = tk.Canvas(root, width=14, height=14, bg=SURFACE,
                              highlightthickness=0, bd=0)
         self.dot.place(x=34, y=140)
