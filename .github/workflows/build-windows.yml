@@ -1,0 +1,32 @@
+name: Build Relay for Windows
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+      - name: Get the Android tools (bundled - the owner installs nothing)
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://dl.google.com/android/repository/platform-tools-latest-windows.zip" -OutFile platform-tools.zip
+          Expand-Archive platform-tools.zip -DestinationPath bundled
+      - name: Build the program
+        run: |
+          pip install pyinstaller segno pillow
+          pyinstaller --onefile --windowed --name RelayForWindows `
+            --add-binary "bundled/platform-tools/adb.exe;platform-tools" `
+            --add-binary "bundled/platform-tools/AdbWinApi.dll;platform-tools" `
+            --add-binary "bundled/platform-tools/AdbWinUsbApi.dll;platform-tools" `
+            app/relay_windows.py
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.2.0 dist/RelayForWindows.exe --title "Relay for Windows v0.2.0" --notes "Step 1: automatic phone connection, QR install, bundled tools." || gh release upload v0.2.0 dist/RelayForWindows.exe --clobber
